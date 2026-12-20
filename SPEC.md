@@ -1,0 +1,74 @@
+# Proje Özeti: Ödev Takip Platformu
+
+## Amaç
+- Çözülen problem: Ödevler WhatsApp'tan veya sınıfta sözlü duyuruluyor; bazı öğrenciler duyuruyu görmüyor, teslim tarihini ya da ödevi nereye teslim edeceğini bilmiyor.
+- Başarı ölçütü: Her ödev tüm sınıfa ulaşır, teslim tarihi net görünür, teslim tek yerden yapılır, WhatsApp'a ihtiyaç kalmaz.
+
+## Kullanıcılar
+| Kullanıcı tipi | Sayı | Cihaz | Yapabilecekleri |
+| --- | --- | --- | --- |
+| Öğretmen | Sınırsız (herkese açık kayıt) | Bilgisayar + telefon | Sınıf açar, katılım kodu paylaşır, ödev verir, teslimleri görür, not/yorum verir, sorulara cevap yazar |
+| Öğrenci | Sınırsız | Ağırlıklı telefon | Kodla sınıfa katılır, ödevleri ve son tarihleri görür, dosya yükleyerek teslim eder, notunu görür, soru sorar |
+
+Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
+
+## Kapsam
+**İlk sürüm (MVP):**
+- [ ] Kayıt / giriş (e-posta + şifre, Öğretmen/Öğrenci rolü)
+- [ ] Sınıf oluşturma + katılım koduyla sınıfa katılma
+- [ ] Ödev oluşturma (başlık, açıklama, son tarih, isteğe bağlı ek dosya)
+- [ ] Dosya yükleyerek teslim (geç teslim işaretlenir)
+- [ ] Öğretmen için teslim takip ekranı (teslim eden / etmeyen)
+- [ ] Not ve geri bildirim
+- [ ] Ödev altında soru-cevap
+- [ ] E-posta hatırlatma (yeni ödev verildiğinde + son tarihe 24 saat kala)
+
+**Sonraki sürümler:**
+- Takvim görünümü
+- Yönetici paneli, Google ile giriş
+- Bulutta yayınlama
+
+**Kapsam dışı:**
+- Mobil uygulama (site telefona uyumlu olacak)
+- Ödeme, SMS, okul sistemleri entegrasyonu
+
+## Teknik çerçeve
+- Platform: Web uygulaması, telefona uyumlu (responsive)
+- Dil / framework (sürümleriyle): Arka yüz ASP.NET Core Web API (.NET 11, C#) + Entity Framework Core; ön yüz React 19 + TypeScript + Vite + React Router
+- Veritabanı: SQLite
+- Veri modeli (ana varlıklar ve ilişkiler):
+  - Kullanıcı (rol: Öğretmen / Öğrenci)
+  - Sınıf (bir öğretmene ait, benzersiz katılım kodu)
+  - SınıfÜyeliği (öğrenci ↔ sınıf, çoka çok)
+  - Ödev (bir sınıfa ait, son tarih, isteğe bağlı ek dosya)
+  - Teslim (öğrenci + ödev; dosya, teslim tarihi, not, geri bildirim)
+  - Yorum (ödeve bağlı, yazan kullanıcı, içerik)
+- Giriş ve yetkiler: ASP.NET Core Identity ile e-posta + şifre (şifreler hash'li), çerezle oturum. Öğretmen yalnızca kendi sınıflarını, öğrenci yalnızca katıldığı sınıfları görür.
+- Dış servisler: SMTP ile e-posta (örn. Gmail uygulama şifresi)
+- Yayına alma: Kendi bilgisayarında çalışacak
+- Test yaklaşımı: Kritik akışlar için otomatik test (xUnit): kayıt/giriş, sınıfa katılma, teslim, yetki kontrolü
+- Gizli anahtarlar: `.env` dosyasında / user-secrets'ta tutulur, koda ve Git'e girmez.
+
+## Kısıtlar
+- Son tarih: 22.12.2026 (kurs final projesi teslimi)
+- Kişisel veri / yasal gereklilikler: Yalnızca ad, e-posta ve ödev dosyaları tutulur; basit bir KVKK aydınlatma metni eklenir.
+
+## Varsayımlar
+- Dosya yükleme: en fazla 10 MB; PDF, DOCX, PPTX, XLSX, ZIP, TXT, resim uzantılarına izin verilir; dosyalar sunucu klasöründe saklanır.
+- SMTP ayarlanmazsa e-postalar gönderilmez, konsola yazılır (demo e-posta ayarı olmadan da çalışır).
+- Hatırlatmalar saat başı çalışan bir arka plan servisiyle kontrol edilir.
+- Git başlatılır, her adımda commit atılır.
+- Arayüz dili Türkçe.
+
+## Açık sorular
+- Demoda gerçek e-posta gönderilecek mi? (Gönderilecekse SMTP bilgisi kullanıcı tarafından `.env`'e girilir.)
+
+## Geliştirme planı
+- [x] 1. Proje iskeleti: API + React projeleri, SQLite bağlantısı, Git (kabul kriteri: iki proje çalışıyor, React API'ye ulaşıyor)
+- [ ] 2. Kayıt/giriş + rol seçimi (kabul kriteri: öğretmen ve öğrenci kayıt olup giriş yapabiliyor, rolüne göre panel görüyor)
+- [ ] 3. Sınıf açma + kodla katılma (kabul kriteri: öğrenci öğretmenin kodu ile sınıfa katılıyor)
+- [ ] 4. Ödev oluşturma ve listeleme, kalan süre / son tarih gösterimi (kabul kriteri: öğrenci kendi sınıfındaki ödevleri görüyor)
+- [ ] 5. Dosya yükleyerek teslim + öğretmen takip ekranı (kabul kriteri: öğretmen kimin teslim edip etmediğini görüyor)
+- [ ] 6. Not/geri bildirim + soru-cevap (kabul kriteri: öğrenci notunu görüyor, ödev altında yorumlaşılabiliyor)
+- [ ] 7. E-posta hatırlatma (kabul kriteri: yeni ödevde ve son tarihe 24 saat kala e-posta oluşuyor)
+- [ ] 8. Testler, telefon uyumu, README (kabul kriteri: testler geçiyor, telefonda düzgün görünüyor, README'de çalıştırma adımları var)
