@@ -1,13 +1,13 @@
 @echo off
 title Odev Takip
 cd /d "%~dp0uygulama" 2>nul
-if not exist "OdevTakip.Api.exe" goto eksik
+if not exist "%~dp0uygulama\OdevTakip.Api.exe" goto eksik
 
 echo.
 echo  Odev Takip baslatiliyor. Tarayici birazdan kendiliginden acilacak.
 echo  Programi kapatmak icin bu pencereyi kapatin.
 echo.
-"OdevTakip.Api.exe" %*
+"%~dp0uygulama\OdevTakip.Api.exe" %*
 if errorlevel 1 goto hata
 exit /b 0
 
