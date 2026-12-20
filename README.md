@@ -6,6 +6,41 @@
 teslim tarihini ya da ödevi nereye teslim edeceğini bilmiyor. Ödev Takip'te her ödev sınıftaki herkese ulaşır,
 son tarih ve kalan süre açıkça görünür, teslim tek yerden yapılır.
 
+## 🚀 Hızlı başlangıç (Windows, kurulum gerekmez)
+
+1. GitHub sayfasında **Code → Download ZIP** ile indirin.
+2. ZIP'e sağ tıklayıp **Tümünü ayıkla** deyin (ZIP'in içinden doğrudan çalıştırmayın).
+3. Çıkan klasördeki **`BASLAT.bat`** dosyasına çift tıklayın.
+
+Tarayıcı kendiliğinden **http://localhost:5085** adresinde açılır. .NET, Node.js ya da veritabanı kurmanız gerekmez:
+gerekli her şey `uygulama/OdevTakip.Api.exe` dosyasının içindedir. Kapatmak için açılan siyah pencereyi kapatın.
+
+> Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır** deyin
+> (internetten indirilen ve imzasız programlarda çıkan standart uyarıdır).
+
+### Demo hesaplar
+
+Giriş ekranındaki **🎒 Öğrenci giriş** ve **👩‍🏫 Öğretmen giriş** düğmeleri tek tıkla giriş yapar.
+İlk açılışta örnek sınıflar, ödevler, teslimler, notlar ve soru-cevaplar kendiliğinden yüklenir.
+
+| Rol | E-posta | Şifre |
+| --- | --- | --- |
+| Öğretmen (Ayşe Yılmaz) | ogretmen@odevtakip.demo | Demo1234 |
+| Öğrenci (Can Demir) | ogrenci@odevtakip.demo | Demo1234 |
+| Diğer öğrenciler | elif@ / mert@ / zeynep@odevtakip.demo | Demo1234 |
+| Başka öğretmen (Mehmet Kaya) | ogretmen2@odevtakip.demo | Demo1234 |
+
+Katılım kodları: **MAT24A** (10-A Matematik), **FZK24A** (10-A Fizik), **KMY24B** (11-B Kimya).
+Yeni hesap açıp bu kodlarla sınıfa katılarak da deneyebilirsiniz.
+
+### Neye bakılabilir
+
+- **Öğrenci:** Panelde yaklaşan ödevler ve kalan süre → "Fonksiyonlar çalışma kâğıdı"na girip dosya teslim etme,
+  soru-cevap bölümü → "Türev konu tekrarı"nda not ve öğretmen geri bildirimi.
+- **Öğretmen:** Ödev sayfasında kim teslim etti / etmedi / geç teslim etti → teslimi indirip not verme →
+  "+ Yeni ödev ver" ile ödev oluşturma (sınıftaki öğrencilere e-posta gider).
+- **E-postalar:** SMTP ayarlanmadığı için gönderilmez, siyah pencereye yazılır (yeni ödev ve son tarih hatırlatması).
+
 ## Özellikler
 
 | Öğretmen | Öğrenci |
@@ -26,92 +61,85 @@ Site telefona uyumludur. Arayüz Türkçedir.
 - **Veritabanı:** SQLite (tek dosya, kurulum gerektirmez)
 - **Test:** xUnit + `Microsoft.AspNetCore.Mvc.Testing`
 
-## Gereksinimler
+Derlenmiş React sitesi API'nin `wwwroot` klasöründen sunulur; site ve API tek programda, tek adreste çalışır.
 
-- [.NET 11 SDK](https://dotnet.microsoft.com/download)
-- [Node.js](https://nodejs.org/) 20 veya üzeri
+## Geliştirme (kaynak koddan çalıştırma)
 
-## Kurulum
-
-Proje klasöründe bir kez çalıştırın:
+Gereksinimler: [.NET 11 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org/) 20+.
 
 ```powershell
 dotnet tool restore
 npm --prefix client install
 ```
 
-## Çalıştırma
-
-İki ayrı terminal açın.
-
-**1. terminal – API** (http://localhost:5085):
+**Sadece çalıştırmak için** (macOS / Linux dahil, Node gerekmez): derlenmiş site depoda olduğu için tek komut yeter,
+ardından http://localhost:5085 adresini açın.
 
 ```powershell
 dotnet run --project server/OdevTakip.Api --launch-profile http
 ```
 
-**2. terminal – Site** (http://localhost:5173):
+**Ön yüzü geliştirirken** ikinci bir terminalde Vite'ı da çalıştırın (anlık yenileme, http://localhost:5173):
 
 ```powershell
 npm --prefix client run dev
 ```
 
-Tarayıcıda **http://localhost:5173** adresini açın. Veritabanı (`server/OdevTakip.Api/odevtakip.db`) ilk açılışta kendiliğinden oluşur.
-Yeni bir bilgisayarda veritabanı boş başlar: önce bir öğretmen, sonra bir öğrenci hesabı açın.
-Bu bilgisayardaki örnek hesaplar [docs/test-hesaplari.md](docs/test-hesaplari.md) dosyasında.
+### Testler
 
-### Örnek kullanım
-
-1. **Öğretmen** olarak kayıt olun → "+ Yeni sınıf aç" → oluşan katılım kodunu kopyalayın.
-2. "+ Yeni ödev ver" ile bir ödev oluşturun.
-3. Çıkış yapıp **öğrenci** olarak kayıt olun → kodu "Sınıfa katıl" kutusuna yazın.
-4. Ödeve girip bir dosya teslim edin, altına bir soru yazın.
-5. Tekrar öğretmen olarak girin → ödev sayfasında teslimi görün, notlayın, soruyu cevaplayın.
-
-## E-posta ayarı (isteğe bağlı)
-
-SMTP ayarlanmazsa e-postalar **gönderilmez, API'nin terminaline yazılır**; site bu haliyle tamamen çalışır.
-Gerçek e-posta göndermek için `.env.example` dosyasını `.env` adıyla kopyalayıp SMTP bilgilerini doldurun:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-`.env` dosyası Git'e girmez. Gmail için hesabınızda 2 adımlı doğrulamayı açıp bir *uygulama şifresi* oluşturun ve
-`Email__Smtp__Password` alanına onu yazın.
-
-## Testler
-
-Kritik akışlar (kayıt/giriş, sınıfa katılma, teslim, geç teslim, not, yetki kontrolleri, e-posta bildirimleri) için
-22 otomatik test vardır. Testler her seferinde geçici bir veritabanı kullanır, mevcut verilere dokunmaz.
+Kritik akışlar (kayıt/giriş, sınıfa katılma, teslim, geç teslim, not, yetki kontrolleri, e-posta bildirimleri,
+demo hesaplar) için 25 otomatik test vardır. Testler geçici bir veritabanı kullanır, mevcut verilere dokunmaz.
 
 ```powershell
 dotnet test
 ```
 
+### Paketi yeniden üretmek
+
+Kodda değişiklik yaptıktan sonra `uygulama/` klasörünü güncellemek için:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File paketle.ps1
+```
+
+Betik React sitesini derler ve API'yi Windows x64 için tek dosyalık, .NET gömülü bir `.exe` olarak yayınlar.
+
+## E-posta ayarı (isteğe bağlı)
+
+SMTP ayarlanmazsa e-postalar **gönderilmez, programın penceresine yazılır**; site bu haliyle tamamen çalışır.
+Gerçek e-posta göndermek için `.env.example` dosyasını `.env` adıyla kopyalayıp SMTP bilgilerini doldurun
+(paketlenmiş programda `.env` dosyası `uygulama/` klasörüne konur). `.env` dosyası Git'e girmez.
+Gmail için 2 adımlı doğrulamayı açıp bir *uygulama şifresi* oluşturun ve `Email__Smtp__Password` alanına onu yazın.
+
 ## Proje yapısı
 
 ```
+├── BASLAT.bat               Çift tıklayınca programı başlatır
+├── uygulama/                Paketlenmiş program (OdevTakip.Api.exe + site dosyaları)
+├── paketle.ps1              uygulama/ klasörünü yeniden üretir
 ├── client/                  React + Vite ön yüz
 │   └── src/
 │       ├── pages/           Giriş, kayıt, panel, sınıf ve ödev sayfaları
 │       └── components/      Ödev listesi, teslim formu, takip ekranı, soru-cevap…
 ├── server/OdevTakip.Api/    ASP.NET Core Web API
 │   ├── Controllers/         auth, classes, assignments, submissions, comments
-│   ├── Data/                Veri modeli ve EF Core (SQLite)
+│   ├── Data/                Veri modeli, EF Core (SQLite), demo verileri
 │   ├── Email/               E-posta kuyruğu, şablonlar, hatırlatma servisi
 │   ├── Infrastructure/      Dosya saklama, .env okuyucu, yardımcılar
-│   └── Migrations/          Veritabanı şeması
+│   ├── Migrations/          Veritabanı şeması
+│   └── wwwroot/             Derlenmiş React sitesi
 ├── tests/OdevTakip.Api.Tests/   xUnit entegrasyon testleri
-├── docs/test-hesaplari.md   Yerel örnek hesaplar
 └── SPEC.md                  Proje özeti, kararlar ve geliştirme planı
 ```
+
+Veritabanı (`odevtakip.db`) ve yüklenen dosyalar (`uploads/`) programın çalıştığı klasörde ilk açılışta oluşur ve Git'e girmez.
 
 ## Güvenlik ve kişisel veri
 
 - Şifreler ASP.NET Core Identity ile hash'lenerek saklanır; 5 hatalı girişte hesap 5 dakika kilitlenir.
-- Oturum `HttpOnly` çerezle tutulur.
+- Oturum `HttpOnly` çerezle tutulur. Program yalnızca bu bilgisayardan (`localhost`) erişilebilir.
 - Her uçta rol ve sahiplik kontrolü yapılır: öğretmen yalnızca kendi sınıflarını, öğrenci yalnızca katıldığı sınıfları görür.
 - Yüklenen dosyalar (en fazla 10 MB, izinli türler) rastgele adla, web'e açık olmayan bir klasörde saklanır ve yalnızca
   yetkili kişilere indirilir; tarayıcı önbelleğine alınmaz.
 - Yalnızca ad, e-posta ve ödev dosyaları tutulur (KVKK bilgilendirmesi kayıt ekranındadır).
+- Demo hesapların şifresi herkese açıktır; gerçek kullanımda bu hesaplar silinmeli ya da `Demo:Seed` ayarı `false` yapılmalıdır.

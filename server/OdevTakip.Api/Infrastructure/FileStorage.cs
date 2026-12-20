@@ -48,6 +48,14 @@ public class FileStorage
         return storedName;
     }
 
+    /// <summary>Hazır içerikten dosya kaydeder (demo verileri için).</summary>
+    public async Task<string> SaveBytesAsync(string fileName, byte[] content, CancellationToken ct = default)
+    {
+        var storedName = $"{Guid.NewGuid():N}{Path.GetExtension(fileName).ToLowerInvariant()}";
+        await File.WriteAllBytesAsync(Path.Combine(_root, storedName), content, ct);
+        return storedName;
+    }
+
     public string? GetPath(string storedName)
     {
         // Yol geçişi (../) saldırılarına karşı yalnızca dosya adını kabul et.

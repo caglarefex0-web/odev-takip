@@ -627,6 +627,35 @@
   font: inherit;
 }
 
+/* ---------- Demo giriş ---------- */
+.demo-box {
+  border-top: 1px dashed var(--border);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-box p {
+  margin: 0;
+}
+
+.demo-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-demo {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: #c7d3ff;
+}
+
+.btn-demo:hover:not(:disabled) {
+  background: #dce4ff;
+}
+
 /* ---------- Diğer ---------- */
 .alert {
   padding: 10px 12px;

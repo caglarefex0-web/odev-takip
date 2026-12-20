@@ -1,12 +1,22 @@
-# Test hesapları (yalnızca yerel geliştirme / demo)
+# Test hesapları
 
-Bu hesaplar yerel SQLite veritabanında elle oluşturulur; gerçek kişilere ait değildir.
+## Demo hesaplar (her bilgisayarda)
 
-| Rol | E-posta | Şifre |
+Program ilk açılışta bu hesapları ve örnek verileri kendisi oluşturur. Giriş ekranındaki
+"Öğrenci giriş" / "Öğretmen giriş" düğmeleri ilk iki hesabı kullanır. Şifre hepsinde: **Demo1234**
+
+| Rol | Ad | E-posta |
 | --- | --- | --- |
-| Öğretmen | ogretmen@test.local | Deneme1234 |
-| Öğrenci | ogrenci@test.local | Deneme1234 |
-| Öğretmen (2.) | ogretmen2@test.local | Deneme1234 |
-| Öğrenci (2.) | ogrenci2@test.local | Deneme1234 |
+| Öğretmen | Ayşe Yılmaz | ogretmen@odevtakip.demo |
+| Öğretmen | Mehmet Kaya | ogretmen2@odevtakip.demo |
+| Öğrenci | Can Demir | ogrenci@odevtakip.demo |
+| Öğrenci | Elif Şahin | elif@odevtakip.demo |
+| Öğrenci | Mert Arslan | mert@odevtakip.demo |
+| Öğrenci | Zeynep Koç | zeynep@odevtakip.demo |
 
-Örnek veri: Ayşe Yılmaz'ın "10-A Matematik" sınıfı (öğrenciler Can Demir ve Elif Şahin; "Türev konu tekrarı", PDF ekli "Okuma ödevi" ve süresi dolmuş "Kısa süreli quiz" ödevleri; Can iki ödevi zamanında, Elif quiz'i geç teslim etti), Mehmet Kaya'nın "Fizik 11-B" sınıfı.
+Sınıflar: 10-A Matematik (MAT24A), 10-A Fizik (FZK24A) — Ayşe Yılmaz; 11-B Kimya (KMY24B) — Mehmet Kaya.
+
+## Geliştirme sırasında açılan hesaplar (yalnızca geliştiricinin bilgisayarında)
+
+`server/OdevTakip.Api/odevtakip.db` içinde, şifre **Deneme1234**: ogretmen@test.local, ogrenci@test.local,
+ogretmen2@test.local, ogrenci2@test.local.

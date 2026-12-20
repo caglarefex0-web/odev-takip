@@ -4,6 +4,14 @@ using OdevTakip.Api.Data;
 using OdevTakip.Api.Email;
 using OdevTakip.Api.Infrastructure;
 
+// Konsoldaki Türkçe karakterler her Windows dil ayarında doğru görünsün.
+try { Console.OutputEncoding = System.Text.Encoding.UTF8; } catch (IOException) { }
+
+// Paketlenmiş program başka bir klasörden başlatılsa da kendi klasöründeki site, ayar ve veritabanını kullansın.
+if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "index.html"))
+    && File.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html")))
+    Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
 // .env dosyasındaki gizli ayarları (SMTP şifresi vb.) ortam değişkeni olarak yükle.
 DotEnv.Load(Directory.GetCurrentDirectory());
 
@@ -85,6 +93,10 @@ using (var scope = app.Services.CreateScope())
         if (!await roleManager.RoleExistsAsync(role))
             await roleManager.CreateAsync(new IdentityRole(role));
     }
+
+    // Veritabanı boşsa demo hesapları ve örnek verileri yükle (Demo:Seed=false ile kapatılabilir).
+    if (app.Configuration.GetValue("Demo:Seed", true))
+        await DemoSeeder.SeedAsync(scope.ServiceProvider, app.Logger);
 }
 
 // API cevapları kullanıcıya özel; tarayıcı önbelleğinde tutulmasın.
@@ -103,11 +115,45 @@ app.Use(async (ctx, next) =>
     await next();
 });
 
+// React ile derlenmiş site wwwroot klasöründen sunulur; site ve API aynı adreste çalışır.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+// Bilinmeyen /api adresleri 404 dönsün; diğer tüm adresler React sayfalarına (index.html) gitsin.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
 
-app.Run();
+var siteUrl = (app.Configuration["Urls"] ?? "http://localhost:5085").Split(';')[0];
+if (app.Environment.IsProduction())
+{
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        Console.WriteLine();
+        Console.WriteLine("  ==============================================================");
+        Console.WriteLine($"   Ödev Takip çalışıyor:  {siteUrl}");
+        Console.WriteLine($"   Demo öğretmen: {DemoSeeder.TeacherEmail}");
+        Console.WriteLine($"   Demo öğrenci:  {DemoSeeder.StudentEmail}");
+        Console.WriteLine($"   Şifre: {DemoSeeder.Password}");
+        Console.WriteLine("   Kapatmak için bu pencereyi kapatın.");
+        Console.WriteLine("  ==============================================================");
+        Console.WriteLine();
+        if (app.Configuration.GetValue("App:OpenBrowser", true)) Browser.Open(siteUrl);
+    });
+}
+
+try
+{
+    app.Run();
+}
+catch (IOException ex) when (ex.InnerException is System.Net.Sockets.SocketException || ex.Message.Contains("address already in use", StringComparison.OrdinalIgnoreCase))
+{
+    // Port doluysa büyük ihtimalle program zaten açık: tarayıcıyı açıp çık.
+    Console.WriteLine($"Ödev Takip zaten çalışıyor olabilir ({siteUrl} kullanımda). Tarayıcı açılıyor…");
+    Browser.Open(siteUrl);
+}
 
 public partial class Program;

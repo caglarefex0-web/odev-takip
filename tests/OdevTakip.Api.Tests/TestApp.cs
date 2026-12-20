@@ -25,15 +25,17 @@ public class CapturingEmailSender : IEmailSender
 /// <summary>
 /// API'yi bellekte çalıştırır. Her örnek kendi geçici SQLite dosyasını ve uploads klasörünü kullanır.
 /// </summary>
-public class TestApp : WebApplicationFactory<Program>
+public class TestApp(bool seedDemo = false) : WebApplicationFactory<Program>
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "odevtakip-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _dir = CreateTempDir();
 
     public CapturingEmailSender Emails { get; } = new();
 
-    public TestApp()
+    private static string CreateTempDir()
     {
-        Directory.CreateDirectory(_dir);
+        var dir = Path.Combine(Path.GetTempPath(), "odevtakip-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        return dir;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -41,6 +43,8 @@ public class TestApp : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={Path.Combine(_dir, "test.db")}");
         builder.UseSetting("Storage:UploadsPath", Path.Combine(_dir, "uploads"));
+        // Testler boş veritabanıyla başlar; demo verileri ayrı bir testte denenir.
+        builder.UseSetting("Demo:Seed", seedDemo ? "true" : "false");
         // Arka plandaki hatırlatma servisi testlerde kendiliğinden çalışmasın; testler elle çağırır.
         builder.UseSetting("Reminders:CheckIntervalSeconds", "86400");
 

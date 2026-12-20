@@ -1,16 +1,21 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// /api ile başlayan istekler ASP.NET Core API'ye yönlendirilir.
-// Böylece tarayıcı açısından site ve API aynı adreste olur (çerezli giriş sorunsuz çalışır).
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // Derlenen site, ASP.NET Core API'nin wwwroot klasörüne yazılır; API siteyi de sunar
+    // (tek adres, tek program: http://localhost:5085).
+    outDir: '../server/OdevTakip.Api/wwwroot',
+    emptyOutDir: true,
+  },
   server: {
     port: 5173,
-    // Proje OneDrive klasöründe; dosya değişiklikleri bazen kaçırılıyor, bu yüzden düzenli kontrol et.
-    watch: { usePolling: true, interval: 300 },
+    // Geliştirme sırasında /api istekleri ASP.NET Core API'ye yönlendirilir.
     proxy: {
       '/api': 'http://localhost:5085',
     },
+    // Proje OneDrive klasöründe; dosya değişiklikleri bazen kaçırılıyor, bu yüzden düzenli kontrol et.
+    watch: { usePolling: true, interval: 300 },
   },
 })

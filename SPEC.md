@@ -45,8 +45,8 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
   - Yorum (ödeve bağlı, yazan kullanıcı, içerik)
 - Giriş ve yetkiler: ASP.NET Core Identity ile e-posta + şifre (şifreler hash'li), çerezle oturum. Öğretmen yalnızca kendi sınıflarını, öğrenci yalnızca katıldığı sınıfları görür.
 - Dış servisler: SMTP ile e-posta (örn. Gmail uygulama şifresi)
-- Yayına alma: Kendi bilgisayarında çalışacak
-- Test yaklaşımı: Kritik akışlar için otomatik test (xUnit + Microsoft.AspNetCore.Mvc.Testing, API bellekte geçici SQLite ile çalıştırılır): kayıt/giriş, sınıfa katılma, teslim, geç teslim, not, yetki kontrolü, e-posta bildirimleri (22 test)
+- Yayına alma: GitHub'dan indirilip Windows'ta çift tıklamayla çalışır. `uygulama/` klasöründe tek dosyalık, kurulum gerektirmeyen (.NET gömülü) `OdevTakip.Api.exe`; `BASLAT.bat` onu başlatır ve tarayıcıyı açar. Site ve API aynı adreste: http://localhost:5085. Paket `paketle.ps1` ile yeniden üretilir.
+- Test yaklaşımı: Kritik akışlar için otomatik test (xUnit + Microsoft.AspNetCore.Mvc.Testing, API bellekte geçici SQLite ile çalıştırılır): kayıt/giriş, sınıfa katılma, teslim, geç teslim, not, yetki kontrolü, e-posta bildirimleri, demo hesaplar, sitenin API ile birlikte sunulması (25 test)
 - Gizli anahtarlar: `.env` dosyasında / user-secrets'ta tutulur, koda ve Git'e girmez.
 
 ## Kısıtlar
@@ -63,7 +63,7 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 
 ## Açık sorular
 - Demoda gerçek e-posta gönderilecek mi? Varsayılan: hayır, e-postalar API terminaline yazılır. Gönderilecekse SMTP bilgisi kullanıcı tarafından `.env`'e girilir (`.env.example`'a bakın).
-- Yeni bir bilgisayarda veritabanı boş başlar (örnek veri yüklenmez); demoda hesaplar elle açılır.
+- İlk açılışta demo verileri yüklenir (2 öğretmen, 4 öğrenci, 3 sınıf, ödevler, teslimler, notlar, soru-cevap). Giriş ekranındaki "Öğrenci giriş" / "Öğretmen giriş" düğmeleri bu demo hesaplarla tek tıkla giriş yapar (şifre: Demo1234).
 
 ## Geliştirme planı
 - [x] 1. Proje iskeleti: API + React projeleri, SQLite bağlantısı, Git (kabul kriteri: iki proje çalışıyor, React API'ye ulaşıyor)
@@ -74,3 +74,4 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - [x] 6. Not/geri bildirim + soru-cevap (kabul kriteri: öğrenci notunu görüyor, ödev altında yorumlaşılabiliyor)
 - [x] 7. E-posta hatırlatma (kabul kriteri: yeni ödevde ve son tarihe 24 saat kala e-posta oluşuyor)
 - [x] 8. Testler, telefon uyumu, README (kabul kriteri: testler geçiyor, telefonda düzgün görünüyor, README'de çalıştırma adımları var)
+- [x] 9. Final paket: demo verileri, demo giriş düğmeleri, çift tıklamayla çalışan tek .exe (kabul kriteri: .NET/Node kurulu olmayan bir bilgisayarda BASLAT.bat ile site açılıyor ve demo girişleri çalışıyor)

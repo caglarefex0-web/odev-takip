@@ -3,6 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useAuth } from '../auth'
 
+// Sunucu ilk açılışta bu demo hesapları oluşturur (server/OdevTakip.Api/Data/DemoSeeder.cs).
+const DEMO = {
+  teacher: 'ogretmen@odevtakip.demo',
+  student: 'ogrenci@odevtakip.demo',
+  password: 'Demo1234',
+}
+
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -12,16 +19,11 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
+  async function doLogin(loginEmail: string, loginPassword: string) {
     setError(null)
-    if (!email.trim() || !password) {
-      setError('E-posta ve şifre zorunlu.')
-      return
-    }
     setSubmitting(true)
     try {
-      await login(email, password)
+      await login(loginEmail, loginPassword)
       const from = (location.state as { from?: string } | null)?.from ?? '/'
       navigate(from, { replace: true })
     } catch (err) {
@@ -29,6 +31,15 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!email.trim() || !password) {
+      setError('E-posta ve şifre zorunlu.')
+      return
+    }
+    await doLogin(email, password)
   }
 
   return (
@@ -68,6 +79,28 @@ export default function LoginPage() {
         <p className="center muted">
           Hesabınız yok mu? <Link to="/kayit">Kayıt olun</Link>
         </p>
+
+        <div className="demo-box">
+          <p className="small muted center">Demo hesaplarla hızlıca deneyin</p>
+          <div className="demo-buttons">
+            <button
+              type="button"
+              className="btn btn-demo"
+              disabled={submitting}
+              onClick={() => doLogin(DEMO.student, DEMO.password)}
+            >
+              🎒 Öğrenci giriş
+            </button>
+            <button
+              type="button"
+              className="btn btn-demo"
+              disabled={submitting}
+              onClick={() => doLogin(DEMO.teacher, DEMO.password)}
+            >
+              👩‍🏫 Öğretmen giriş
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   )
