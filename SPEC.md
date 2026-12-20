@@ -21,7 +21,7 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - [x] Öğretmen için teslim takip ekranı (teslim eden / etmeyen)
 - [x] Not ve geri bildirim
 - [x] Ödev altında soru-cevap
-- [ ] E-posta hatırlatma (yeni ödev verildiğinde + son tarihe 24 saat kala)
+- [x] E-posta hatırlatma (yeni ödev verildiğinde + son tarihe 24 saat kala)
 
 **Sonraki sürümler:**
 - Takvim görünümü
@@ -56,7 +56,8 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 ## Varsayımlar
 - Dosya yükleme: en fazla 10 MB; PDF, DOCX, PPTX, XLSX, ZIP, TXT, resim uzantılarına izin verilir; dosyalar sunucu klasöründe saklanır.
 - SMTP ayarlanmazsa e-postalar gönderilmez, konsola yazılır (demo e-posta ayarı olmadan da çalışır).
-- Hatırlatmalar saat başı çalışan bir arka plan servisiyle kontrol edilir.
+- Hatırlatmalar saat başı çalışan bir arka plan servisiyle kontrol edilir (süre ve pencere `.env` / appsettings ile değiştirilebilir). Hatırlatma yalnızca henüz teslim etmemiş öğrencilere, her ödev için bir kez gider; son tarihi zaten 24 saatten yakın verilen ödevde ayrıca hatırlatma gönderilmez.
+- `.env` dosyası, ek kütüphane kullanmadan küçük bir okuyucuyla yüklenir; SMTP için .NET'in yerleşik `SmtpClient`'ı kullanılır.
 - Git başlatılır, her adımda commit atılır.
 - Arayüz dili Türkçe.
 
@@ -70,5 +71,5 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - [x] 4. Ödev oluşturma ve listeleme, kalan süre / son tarih gösterimi (kabul kriteri: öğrenci kendi sınıfındaki ödevleri görüyor)
 - [x] 5. Dosya yükleyerek teslim + öğretmen takip ekranı (kabul kriteri: öğretmen kimin teslim edip etmediğini görüyor)
 - [x] 6. Not/geri bildirim + soru-cevap (kabul kriteri: öğrenci notunu görüyor, ödev altında yorumlaşılabiliyor)
-- [ ] 7. E-posta hatırlatma (kabul kriteri: yeni ödevde ve son tarihe 24 saat kala e-posta oluşuyor)
+- [x] 7. E-posta hatırlatma (kabul kriteri: yeni ödevde ve son tarihe 24 saat kala e-posta oluşuyor)
 - [ ] 8. Testler, telefon uyumu, README (kabul kriteri: testler geçiyor, telefonda düzgün görünüyor, README'de çalıştırma adımları var)

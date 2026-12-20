@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OdevTakip.Api.Contracts;
 using OdevTakip.Api.Data;
+using OdevTakip.Api.Email;
 using OdevTakip.Api.Infrastructure;
 
 namespace OdevTakip.Api.Controllers;
@@ -11,7 +12,11 @@ namespace OdevTakip.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api")]
-public class AssignmentsController(AppDbContext db, FileStorage storage) : ControllerBase
+public class AssignmentsController(
+    AppDbContext db,
+    FileStorage storage,
+    AssignmentNotifier notifier,
+    ReminderOptions reminderOptions) : ControllerBase
 {
     /// <summary>Ödevi, bakan kullanıcıya göre (öğretmen/öğrenci) özet bilgiye çevirir.</summary>
     private static Expression<Func<Assignment, AssignmentItem>> Project(string userId) => a =>
@@ -101,8 +106,15 @@ public class AssignmentsController(AppDbContext db, FileStorage storage) : Contr
             assignment.AttachmentFileName = FileStorage.SafeDisplayName(form.File.FileName);
         }
 
+        // Son tarihi zaten hatırlatma penceresi içindeyse ayrıca hatırlatma gönderme:
+        // "yeni ödev" e-postası son tarihi içeriyor.
+        if (dueAt <= DateTime.UtcNow.AddHours(reminderOptions.WindowHours))
+            assignment.ReminderSentAt = DateTime.UtcNow;
+
         db.Assignments.Add(assignment);
         await db.SaveChangesAsync();
+
+        await notifier.NotifyNewAssignmentAsync(assignment.Id, HttpContext.RequestAborted);
 
         var item = await db.Assignments.Where(a => a.Id == assignment.Id).Select(Project(userId)).FirstAsync();
         return CreatedAtAction(nameof(Get), new { id = assignment.Id }, item);

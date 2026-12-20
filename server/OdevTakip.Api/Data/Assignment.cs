@@ -19,6 +19,9 @@ public class Assignment
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    /// <summary>Son tarih hatırlatması gönderildiyse zamanı; aynı hatırlatma iki kez gitmesin.</summary>
+    public DateTime? ReminderSentAt { get; set; }
+
     public List<Submission> Submissions { get; set; } = [];
     public List<Comment> Comments { get; set; } = [];
 }

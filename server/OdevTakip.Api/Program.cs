@@ -1,6 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OdevTakip.Api.Data;
+using OdevTakip.Api.Email;
+using OdevTakip.Api.Infrastructure;
+
+// .env dosyasındaki gizli ayarları (SMTP şifresi vb.) ortam değişkeni olarak yükle.
+DotEnv.Load(Directory.GetCurrentDirectory());
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +53,22 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAuthorization();
-builder.Services.AddSingleton<OdevTakip.Api.Infrastructure.FileStorage>();
+builder.Services.AddSingleton<FileStorage>();
+
+// E-posta: SMTP ayarlıysa gerçekten gönderir, değilse konsola yazar.
+var smtp = builder.Configuration.GetSection("Email:Smtp").Get<SmtpOptions>() ?? new SmtpOptions();
+builder.Services.AddSingleton(smtp);
+if (smtp.IsConfigured)
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+else
+    builder.Services.AddSingleton<IEmailSender, ConsoleEmailSender>();
+builder.Services.AddSingleton<EmailQueue>();
+builder.Services.AddSingleton<EmailTemplates>();
+builder.Services.AddScoped<AssignmentNotifier>();
+builder.Services.AddHostedService<EmailBackgroundSender>();
+
+builder.Services.AddSingleton(builder.Configuration.GetSection("Reminders").Get<ReminderOptions>() ?? new ReminderOptions());
+builder.Services.AddHostedService<DueReminderService>();
 builder.Services.AddControllers();
 
 var app = builder.Build();
@@ -68,6 +88,10 @@ using (var scope = app.Services.CreateScope())
 }
 
 // API cevapları kullanıcıya özel; tarayıcı önbelleğinde tutulmasın.
+app.Logger.LogInformation(smtp.IsConfigured
+    ? "E-posta: SMTP ({Host}) üzerinden gönderilecek."
+    : "E-posta: SMTP ayarlı değil, e-postalar konsola yazılacak.", smtp.Host);
+
 app.Use(async (ctx, next) =>
 {
     ctx.Response.OnStarting(() =>
