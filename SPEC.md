@@ -19,8 +19,8 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - [x] Ödev oluşturma (başlık, açıklama, son tarih, isteğe bağlı ek dosya)
 - [x] Dosya yükleyerek teslim (geç teslim işaretlenir)
 - [x] Öğretmen için teslim takip ekranı (teslim eden / etmeyen)
-- [ ] Not ve geri bildirim
-- [ ] Ödev altında soru-cevap
+- [x] Not ve geri bildirim
+- [x] Ödev altında soru-cevap
 - [ ] E-posta hatırlatma (yeni ödev verildiğinde + son tarihe 24 saat kala)
 
 **Sonraki sürümler:**
@@ -69,6 +69,6 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - [x] 3. Sınıf açma + kodla katılma (kabul kriteri: öğrenci öğretmenin kodu ile sınıfa katılıyor)
 - [x] 4. Ödev oluşturma ve listeleme, kalan süre / son tarih gösterimi (kabul kriteri: öğrenci kendi sınıfındaki ödevleri görüyor)
 - [x] 5. Dosya yükleyerek teslim + öğretmen takip ekranı (kabul kriteri: öğretmen kimin teslim edip etmediğini görüyor)
-- [ ] 6. Not/geri bildirim + soru-cevap (kabul kriteri: öğrenci notunu görüyor, ödev altında yorumlaşılabiliyor)
+- [x] 6. Not/geri bildirim + soru-cevap (kabul kriteri: öğrenci notunu görüyor, ödev altında yorumlaşılabiliyor)
 - [ ] 7. E-posta hatırlatma (kabul kriteri: yeni ödevde ve son tarihe 24 saat kala e-posta oluşuyor)
 - [ ] 8. Testler, telefon uyumu, README (kabul kriteri: testler geçiyor, telefonda düzgün görünüyor, README'de çalıştırma adımları var)

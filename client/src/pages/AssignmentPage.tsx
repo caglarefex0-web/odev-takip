@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
+import Comments from '../components/Comments'
 import DueBadge from '../components/DueBadge'
 import StudentSubmission from '../components/StudentSubmission'
 import SubmissionTracker from '../components/SubmissionTracker'
@@ -86,6 +87,8 @@ export default function AssignmentPage() {
           <StudentSubmission assignment={data} />
         )}
       </div>
+
+      <Comments assignmentId={data.id} isTeacher={data.isOwner} />
     </section>
   )
 }

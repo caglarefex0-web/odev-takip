@@ -11,6 +11,16 @@ public class SubmitForm
     public string? Note { get; set; }
 }
 
+public record GradeRequest(
+    [Required(ErrorMessage = "Not zorunlu.")]
+    [Range(0, 100, ErrorMessage = "Not 0 ile 100 arasında olmalı.")]
+    int? Grade,
+
+    [StringLength(2000, ErrorMessage = "Geri bildirim en fazla 2000 karakter olabilir.")]
+    string? Feedback);
+
+public record GradeResponse(int SubmissionId, int Grade, string? Feedback, DateTime GradedAt);
+
 public record MySubmission(
     int Id,
     string FileName,

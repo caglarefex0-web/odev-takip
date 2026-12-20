@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220230726_Submissions";
+    public override string LastMigrationId => "20261220231228_Comments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -313,6 +313,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Classrooms");
             });
 
+        modelBuilder.Entity("OdevTakip.Api.Data.Comment", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("AssignmentId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("AuthorId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuthorId");
+
+                b.HasIndex("AssignmentId", "CreatedAt");
+
+                b.ToTable("Comments");
+            });
+
         modelBuilder.Entity("OdevTakip.Api.Data.Submission", b =>
             {
                 b.Property<int>("Id")
@@ -455,6 +485,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Teacher");
             });
 
+        modelBuilder.Entity("OdevTakip.Api.Data.Comment", b =>
+            {
+                b.HasOne("OdevTakip.Api.Data.Assignment", "Assignment")
+                    .WithMany("Comments")
+                    .HasForeignKey("AssignmentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("OdevTakip.Api.Data.AppUser", "Author")
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Assignment");
+
+                b.Navigation("Author");
+            });
+
         modelBuilder.Entity("OdevTakip.Api.Data.Submission", b =>
             {
                 b.HasOne("OdevTakip.Api.Data.Assignment", "Assignment")
@@ -476,6 +525,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("OdevTakip.Api.Data.Assignment", b =>
             {
+                b.Navigation("Comments");
+
                 b.Navigation("Submissions");
             });
 

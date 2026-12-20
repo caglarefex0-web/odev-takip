@@ -133,6 +133,24 @@ public class SubmissionsController(AppDbContext db, FileStorage storage) : Contr
             rows));
     }
 
+    /// <summary>Öğretmen teslime not ve geri bildirim verir (tekrar çağrılırsa günceller).</summary>
+    [HttpPut("submissions/{id:int}/grade")]
+    [Authorize(Roles = Roles.Teacher)]
+    public async Task<ActionResult<GradeResponse>> Grade(int id, GradeRequest request)
+    {
+        var userId = User.GetUserId();
+        var submission = await db.Submissions
+            .FirstOrDefaultAsync(s => s.Id == id && s.Assignment.Classroom.TeacherId == userId);
+        if (submission is null) return NotFound();
+
+        submission.Grade = request.Grade!.Value;
+        submission.Feedback = string.IsNullOrWhiteSpace(request.Feedback) ? null : request.Feedback.Trim();
+        submission.GradedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+
+        return Ok(new GradeResponse(submission.Id, submission.Grade.Value, submission.Feedback, submission.GradedAt.Value));
+    }
+
     /// <summary>Teslim dosyasını indir: yalnızca ödevin öğretmeni ya da teslimi yapan öğrenci.</summary>
     [HttpGet("submissions/{id:int}/file")]
     public async Task<IActionResult> Download(int id)

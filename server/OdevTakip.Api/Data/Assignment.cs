@@ -20,4 +20,5 @@ public class Assignment
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<Submission> Submissions { get; set; } = [];
+    public List<Comment> Comments { get; set; } = [];
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
 import { formatDate } from '../due'
 import type { SubmissionStatus, SubmissionsOverview } from '../types'
+import GradeForm from './GradeForm'
 
 type Filter = 'all' | 'done' | 'missing'
 
@@ -15,6 +16,7 @@ export default function SubmissionTracker({ assignmentId }: { assignmentId: numb
   const [data, setData] = useState<SubmissionsOverview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
+  const [gradingId, setGradingId] = useState<number | null>(null)
 
   useEffect(() => {
     api<SubmissionsOverview>(`/assignments/${assignmentId}/submissions`)
@@ -89,22 +91,52 @@ export default function SubmissionTracker({ assignmentId }: { assignmentId: numb
       ) : (
         <ul className="card list">
           {rows.map((r) => (
-            <li key={r.studentId} className="list-item submission-row">
-              <div className="assignment-main">
-                <strong>{r.studentName}</strong>
-                <div className="small muted">
-                  {r.submittedAt ? formatDate(r.submittedAt) : r.studentEmail}
+            <li key={r.studentId} className="submission-item">
+              <div className="list-item submission-row">
+                <div className="assignment-main">
+                  <strong>{r.studentName}</strong>
+                  <div className="small muted">
+                    {r.submittedAt ? formatDate(r.submittedAt) : r.studentEmail}
+                  </div>
+                  {r.note && <div className="small description">💬 {r.note}</div>}
+                  {r.grade !== null && r.feedback && gradingId !== r.submissionId && (
+                    <div className="small description">📝 {r.feedback}</div>
+                  )}
                 </div>
-                {r.note && <div className="small description">💬 {r.note}</div>}
+                <div className="badges">
+                  <span className={`status-chip status-${r.status}`}>{statusLabel[r.status]}</span>
+                  {r.grade !== null && <span className="status-chip status-graded">🏅 {r.grade}</span>}
+                  {r.submissionId && (
+                    <>
+                      <a className="btn btn-ghost btn-sm" href={`/api/submissions/${r.submissionId}/file`}>
+                        📄 İndir
+                      </a>
+                      {gradingId !== r.submissionId && (
+                        <button className="btn btn-ghost btn-sm" onClick={() => setGradingId(r.submissionId)}>
+                          {r.grade === null ? '✏️ Notla' : '✏️ Notu düzenle'}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="badges">
-                <span className={`status-chip status-${r.status}`}>{statusLabel[r.status]}</span>
-                {r.submissionId && (
-                  <a className="btn btn-ghost btn-sm" href={`/api/submissions/${r.submissionId}/file`}>
-                    📄 İndir
-                  </a>
-                )}
-              </div>
+              {r.submissionId && gradingId === r.submissionId && (
+                <GradeForm
+                  submissionId={r.submissionId}
+                  initialGrade={r.grade}
+                  initialFeedback={r.feedback}
+                  onCancel={() => setGradingId(null)}
+                  onSaved={(grade, feedback) => {
+                    setData((d) =>
+                      d && {
+                        ...d,
+                        rows: d.rows.map((x) => (x.studentId === r.studentId ? { ...x, grade, feedback } : x)),
+                      },
+                    )
+                    setGradingId(null)
+                  }}
+                />
+              )}
             </li>
           ))}
         </ul>
