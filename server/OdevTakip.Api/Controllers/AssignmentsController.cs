@@ -1,6 +1,6 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using OdevTakip.Api.Contracts;
 using OdevTakip.Api.Data;
@@ -13,25 +13,38 @@ namespace OdevTakip.Api.Controllers;
 [Route("api")]
 public class AssignmentsController(AppDbContext db, FileStorage storage) : ControllerBase
 {
-    private static readonly FileExtensionContentTypeProvider ContentTypes = new();
+    /// <summary>Ödevi, bakan kullanıcıya göre (öğretmen/öğrenci) özet bilgiye çevirir.</summary>
+    private static Expression<Func<Assignment, AssignmentItem>> Project(string userId) => a =>
+        new AssignmentItem(
+            a.Id,
+            a.ClassroomId,
+            a.Classroom.Name,
+            a.Title,
+            a.Description,
+            a.DueAt,
+            a.CreatedAt,
+            a.AttachmentFileName,
+            a.Classroom.TeacherId == userId,
+            a.Submissions.Where(s => s.StudentId == userId).Select(s => (DateTime?)s.SubmittedAt).FirstOrDefault(),
+            a.Submissions.Where(s => s.StudentId == userId).Select(s => s.Grade).FirstOrDefault(),
+            a.Classroom.TeacherId == userId
+                ? a.Submissions.Count(s => a.Classroom.Members.Any(m => m.StudentId == s.StudentId))
+                : null,
+            a.Classroom.TeacherId == userId ? a.Classroom.Members.Count : null);
 
     /// <summary>Bir sınıfın ödevleri (sınıfın öğretmeni ve üyeleri görebilir).</summary>
     [HttpGet("classes/{classId:int}/assignments")]
     public async Task<ActionResult<List<AssignmentItem>>> ListForClass(int classId)
     {
         var userId = User.GetUserId();
-        var classroom = await db.Classrooms
-            .Where(c => c.Id == classId)
-            .Select(c => new { c.TeacherId, IsMember = c.Members.Any(m => m.StudentId == userId) })
-            .FirstOrDefaultAsync();
-        if (classroom is null || (classroom.TeacherId != userId && !classroom.IsMember)) return NotFound();
+        var hasAccess = await db.Classrooms.AnyAsync(c => c.Id == classId &&
+            (c.TeacherId == userId || c.Members.Any(m => m.StudentId == userId)));
+        if (!hasAccess) return NotFound();
 
-        var isOwner = classroom.TeacherId == userId;
         var items = await db.Assignments
             .Where(a => a.ClassroomId == classId)
             .OrderBy(a => a.DueAt)
-            .Select(a => new AssignmentItem(a.Id, a.ClassroomId, a.Classroom.Name, a.Title, a.Description,
-                a.DueAt, a.CreatedAt, a.AttachmentFileName, isOwner))
+            .Select(Project(userId))
             .ToListAsync();
         return Ok(items);
     }
@@ -41,10 +54,9 @@ public class AssignmentsController(AppDbContext db, FileStorage storage) : Contr
     public async Task<ActionResult<List<AssignmentItem>>> Upcoming()
     {
         var userId = User.GetUserId();
-        var isTeacher = User.IsInRole(Roles.Teacher);
         var since = DateTime.UtcNow.AddDays(-7);
 
-        var query = isTeacher
+        var query = User.IsInRole(Roles.Teacher)
             ? db.Assignments.Where(a => a.Classroom.TeacherId == userId)
             : db.Assignments.Where(a => a.Classroom.Members.Any(m => m.StudentId == userId));
 
@@ -52,8 +64,7 @@ public class AssignmentsController(AppDbContext db, FileStorage storage) : Contr
             .Where(a => a.DueAt >= since)
             .OrderBy(a => a.DueAt)
             .Take(20)
-            .Select(a => new AssignmentItem(a.Id, a.ClassroomId, a.Classroom.Name, a.Title, a.Description,
-                a.DueAt, a.CreatedAt, a.AttachmentFileName, isTeacher))
+            .Select(Project(userId))
             .ToListAsync();
         return Ok(items);
     }
@@ -93,36 +104,27 @@ public class AssignmentsController(AppDbContext db, FileStorage storage) : Contr
         db.Assignments.Add(assignment);
         await db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(Get), new { id = assignment.Id }, new AssignmentItem(
-            assignment.Id, classId, classroom.Name, assignment.Title, assignment.Description,
-            assignment.DueAt, assignment.CreatedAt, assignment.AttachmentFileName, true));
+        var item = await db.Assignments.Where(a => a.Id == assignment.Id).Select(Project(userId)).FirstAsync();
+        return CreatedAtAction(nameof(Get), new { id = assignment.Id }, item);
     }
 
     [HttpGet("assignments/{id:int}")]
     public async Task<ActionResult<AssignmentItem>> Get(int id)
     {
-        var (assignment, isOwner) = await FindAccessible(id);
-        if (assignment is null) return NotFound();
-
-        return Ok(new AssignmentItem(assignment.Id, assignment.ClassroomId, assignment.Classroom.Name,
-            assignment.Title, assignment.Description, assignment.DueAt, assignment.CreatedAt,
-            assignment.AttachmentFileName, isOwner));
+        var userId = User.GetUserId();
+        var item = await Accessible(id, userId).Select(Project(userId)).FirstOrDefaultAsync();
+        return item is null ? NotFound() : Ok(item);
     }
 
     [HttpGet("assignments/{id:int}/attachment")]
     public async Task<IActionResult> DownloadAttachment(int id)
     {
-        var (assignment, _) = await FindAccessible(id);
-        if (assignment?.AttachmentStoredName is null) return NotFound();
+        var a = await Accessible(id, User.GetUserId())
+            .Select(a => new { a.AttachmentStoredName, a.AttachmentFileName })
+            .FirstOrDefaultAsync();
+        if (a?.AttachmentStoredName is null) return NotFound();
 
-        var path = storage.GetPath(assignment.AttachmentStoredName);
-        if (path is null) return NotFound();
-
-        if (!ContentTypes.TryGetContentType(path, out var contentType))
-            contentType = "application/octet-stream";
-        // Dosya yetkiye bağlı; tarayıcı önbelleğinde kalıp aynı bilgisayardaki başka kullanıcıya sunulmasın.
-        Response.Headers.CacheControl = "private, no-store";
-        return PhysicalFile(path, contentType, assignment.AttachmentFileName);
+        return this.SendStoredFile(storage, a.AttachmentStoredName, a.AttachmentFileName!);
     }
 
     [HttpDelete("assignments/{id:int}")]
@@ -130,23 +132,20 @@ public class AssignmentsController(AppDbContext db, FileStorage storage) : Contr
     public async Task<IActionResult> Delete(int id)
     {
         var userId = User.GetUserId();
-        var assignment = await db.Assignments.FirstOrDefaultAsync(a => a.Id == id && a.Classroom.TeacherId == userId);
+        var assignment = await db.Assignments
+            .Include(a => a.Submissions)
+            .FirstOrDefaultAsync(a => a.Id == id && a.Classroom.TeacherId == userId);
         if (assignment is null) return NotFound();
 
+        var files = assignment.Submissions.Select(s => s.StoredName).Append(assignment.AttachmentStoredName).ToList();
         db.Assignments.Remove(assignment);
         await db.SaveChangesAsync();
-        storage.Delete(assignment.AttachmentStoredName);
+        foreach (var f in files) storage.Delete(f);
         return NoContent();
     }
 
-    /// <summary>Ödevi, kullanıcı sınıfın öğretmeni ya da üyesiyse döndürür; aksi halde null.</summary>
-    private async Task<(Assignment? Assignment, bool IsOwner)> FindAccessible(int id)
-    {
-        var userId = User.GetUserId();
-        var assignment = await db.Assignments
-            .Include(a => a.Classroom)
-            .FirstOrDefaultAsync(a => a.Id == id &&
-                (a.Classroom.TeacherId == userId || a.Classroom.Members.Any(m => m.StudentId == userId)));
-        return (assignment, assignment is not null && assignment.Classroom.TeacherId == userId);
-    }
+    /// <summary>Kullanıcının sınıfın öğretmeni ya da üyesi olduğu ödev.</summary>
+    private IQueryable<Assignment> Accessible(int id, string userId) =>
+        db.Assignments.Where(a => a.Id == id &&
+            (a.Classroom.TeacherId == userId || a.Classroom.Members.Any(m => m.StudentId == userId)));
 }

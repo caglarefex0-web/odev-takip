@@ -24,6 +24,46 @@ export type Assignment = {
   createdAt: string
   attachmentFileName: string | null
   isOwner: boolean
+  mySubmittedAt: string | null
+  myGrade: number | null
+  submittedCount: number | null
+  studentCount: number | null
+}
+
+export type MySubmission = {
+  id: number
+  fileName: string
+  note: string | null
+  submittedAt: string
+  isLate: boolean
+  grade: number | null
+  feedback: string | null
+  gradedAt: string | null
+}
+
+export type SubmissionStatus = 'submitted' | 'late' | 'missing'
+
+export type SubmissionRow = {
+  studentId: string
+  studentName: string
+  studentEmail: string
+  status: SubmissionStatus
+  submissionId: number | null
+  fileName: string | null
+  note: string | null
+  submittedAt: string | null
+  grade: number | null
+  feedback: string | null
+}
+
+export type SubmissionsOverview = {
+  assignmentId: number
+  title: string
+  dueAt: string
+  studentCount: number
+  submittedCount: number
+  lateCount: number
+  rows: SubmissionRow[]
 }
 
 export type ClassDetail = {

@@ -17,6 +17,10 @@ public class CreateAssignmentForm
     public IFormFile? File { get; set; }
 }
 
+/// <param name="MySubmittedAt">Öğrenci için: kendi teslim zamanı (teslim etmediyse null).</param>
+/// <param name="MyGrade">Öğrenci için: aldığı not (notlanmadıysa null).</param>
+/// <param name="SubmittedCount">Öğretmen için: teslim eden öğrenci sayısı.</param>
+/// <param name="StudentCount">Öğretmen için: sınıftaki öğrenci sayısı.</param>
 public record AssignmentItem(
     int Id,
     int ClassroomId,
@@ -26,4 +30,8 @@ public record AssignmentItem(
     DateTime DueAt,
     DateTime CreatedAt,
     string? AttachmentFileName,
-    bool IsOwner);
+    bool IsOwner,
+    DateTime? MySubmittedAt,
+    int? MyGrade,
+    int? SubmittedCount,
+    int? StudentCount);

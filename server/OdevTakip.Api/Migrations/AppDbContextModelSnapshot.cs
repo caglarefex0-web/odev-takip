@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220230314_Assignments";
+    public override string LastMigrationId => "20261220230726_Submissions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -313,6 +313,56 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Classrooms");
             });
 
+        modelBuilder.Entity("OdevTakip.Api.Data.Submission", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("AssignmentId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Feedback")
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("Grade")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime?>("GradedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("StoredName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("StudentId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("SubmittedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("StudentId");
+
+                b.HasIndex("AssignmentId", "StudentId")
+                    .IsUnique();
+
+                b.ToTable("Submissions");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -403,6 +453,30 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Teacher");
+            });
+
+        modelBuilder.Entity("OdevTakip.Api.Data.Submission", b =>
+            {
+                b.HasOne("OdevTakip.Api.Data.Assignment", "Assignment")
+                    .WithMany("Submissions")
+                    .HasForeignKey("AssignmentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("OdevTakip.Api.Data.AppUser", "Student")
+                    .WithMany()
+                    .HasForeignKey("StudentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Assignment");
+
+                b.Navigation("Student");
+            });
+
+        modelBuilder.Entity("OdevTakip.Api.Data.Assignment", b =>
+            {
+                b.Navigation("Submissions");
             });
 
         modelBuilder.Entity("OdevTakip.Api.Data.Classroom", b =>

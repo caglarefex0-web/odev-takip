@@ -18,4 +18,6 @@ public class Assignment
     public string? AttachmentFileName { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public List<Submission> Submissions { get; set; } = [];
 }

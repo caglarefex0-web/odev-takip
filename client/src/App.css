@@ -422,6 +422,163 @@
   }
 }
 
+/* ---------- Teslimler ---------- */
+.badges {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.status-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-submitted {
+  background: #ecfdf3;
+  color: var(--success);
+}
+
+.status-late {
+  background: #fffaeb;
+  color: var(--warning);
+}
+
+.status-missing {
+  background: #fef3f2;
+  color: var(--danger);
+}
+
+.status-graded {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.status-neutral {
+  background: #f2f4f7;
+  color: var(--text);
+}
+
+.space-between {
+  justify-content: space-between;
+}
+
+.submission-card.is-ok {
+  border-color: #abefc6;
+  background: #f6fef9;
+}
+
+.submission-card.is-late {
+  border-color: #fedf89;
+  background: #fffcf5;
+}
+
+.alert-warning {
+  background: #fffaeb;
+  color: var(--warning);
+  border: 1px solid #fedf89;
+}
+
+.grade-box {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.grade {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  line-height: 1;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
+.text-warning {
+  color: var(--warning);
+}
+
+.progress {
+  grid-column: 1 / -1;
+  height: 8px;
+  background: #f2f4f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--success);
+  transition: width 0.3s;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.tab {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.btn.btn-sm {
+  text-decoration: none;
+  display: inline-block;
+}
+
+@media (max-width: 480px) {
+  .submission-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .badges {
+    justify-content: flex-start;
+  }
+}
+
 /* ---------- Diğer ---------- */
 .alert {
   padding: 10px 12px;

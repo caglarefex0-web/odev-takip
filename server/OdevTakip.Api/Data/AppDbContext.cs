@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Classroom> Classrooms => Set<Classroom>();
     public DbSet<ClassMembership> ClassMemberships => Set<ClassMembership>();
     public DbSet<Assignment> Assignments => Set<Assignment>();
+    public DbSet<Submission> Submissions => Set<Submission>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -49,6 +50,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.Property(a => a.AttachmentFileName).HasMaxLength(255);
             e.HasIndex(a => new { a.ClassroomId, a.DueAt });
             e.HasOne(a => a.Classroom).WithMany(c => c.Assignments).HasForeignKey(a => a.ClassroomId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Submission>(e =>
+        {
+            e.Property(s => s.StoredName).HasMaxLength(100).IsRequired();
+            e.Property(s => s.FileName).HasMaxLength(255).IsRequired();
+            e.Property(s => s.Note).HasMaxLength(1000);
+            e.Property(s => s.Feedback).HasMaxLength(2000);
+            // Her öğrencinin bir ödeve tek teslimi olur; yeniden teslim mevcut kaydı günceller.
+            e.HasIndex(s => new { s.AssignmentId, s.StudentId }).IsUnique();
+            e.HasOne(s => s.Assignment).WithMany(a => a.Submissions).HasForeignKey(s => s.AssignmentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(s => s.Student).WithMany().HasForeignKey(s => s.StudentId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

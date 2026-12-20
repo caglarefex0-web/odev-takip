@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import DueBadge from '../components/DueBadge'
+import StudentSubmission from '../components/StudentSubmission'
+import SubmissionTracker from '../components/SubmissionTracker'
 import { formatDate } from '../due'
 import type { Assignment } from '../types'
 
@@ -78,9 +80,11 @@ export default function AssignmentPage() {
 
       <div>
         <h2>{data.isOwner ? 'Teslimler' : 'Teslimim'}</h2>
-        <div className="card empty">
-          <p className="muted">Teslim özelliği bir sonraki adımda eklenecek.</p>
-        </div>
+        {data.isOwner ? (
+          <SubmissionTracker assignmentId={data.id} />
+        ) : (
+          <StudentSubmission assignment={data} />
+        )}
       </div>
     </section>
   )

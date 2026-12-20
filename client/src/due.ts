@@ -21,6 +21,7 @@ export function dueInfo(iso: string, now = new Date()): { text: string; tone: Du
   const days = Math.floor(hours / 24)
 
   if (diffMs < 0) {
+    if (minutes < 1) return { text: 'Süresi az önce doldu', tone: 'overdue' }
     const ago = days >= 1 ? `${days} gün` : hours >= 1 ? `${hours} saat` : `${minutes} dakika`
     return { text: `Süresi doldu (${ago} önce)`, tone: 'overdue' }
   }
