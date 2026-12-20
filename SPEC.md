@@ -46,7 +46,7 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - Giriş ve yetkiler: ASP.NET Core Identity ile e-posta + şifre (şifreler hash'li), çerezle oturum. Öğretmen yalnızca kendi sınıflarını, öğrenci yalnızca katıldığı sınıfları görür.
 - Dış servisler: SMTP ile e-posta (örn. Gmail uygulama şifresi)
 - Yayına alma: Kendi bilgisayarında çalışacak
-- Test yaklaşımı: Kritik akışlar için otomatik test (xUnit): kayıt/giriş, sınıfa katılma, teslim, yetki kontrolü
+- Test yaklaşımı: Kritik akışlar için otomatik test (xUnit + Microsoft.AspNetCore.Mvc.Testing, API bellekte geçici SQLite ile çalıştırılır): kayıt/giriş, sınıfa katılma, teslim, geç teslim, not, yetki kontrolü, e-posta bildirimleri (22 test)
 - Gizli anahtarlar: `.env` dosyasında / user-secrets'ta tutulur, koda ve Git'e girmez.
 
 ## Kısıtlar
@@ -62,7 +62,8 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - Arayüz dili Türkçe.
 
 ## Açık sorular
-- Demoda gerçek e-posta gönderilecek mi? (Gönderilecekse SMTP bilgisi kullanıcı tarafından `.env`'e girilir.)
+- Demoda gerçek e-posta gönderilecek mi? Varsayılan: hayır, e-postalar API terminaline yazılır. Gönderilecekse SMTP bilgisi kullanıcı tarafından `.env`'e girilir (`.env.example`'a bakın).
+- Yeni bir bilgisayarda veritabanı boş başlar (örnek veri yüklenmez); demoda hesaplar elle açılır.
 
 ## Geliştirme planı
 - [x] 1. Proje iskeleti: API + React projeleri, SQLite bağlantısı, Git (kabul kriteri: iki proje çalışıyor, React API'ye ulaşıyor)
@@ -72,4 +73,4 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 - [x] 5. Dosya yükleyerek teslim + öğretmen takip ekranı (kabul kriteri: öğretmen kimin teslim edip etmediğini görüyor)
 - [x] 6. Not/geri bildirim + soru-cevap (kabul kriteri: öğrenci notunu görüyor, ödev altında yorumlaşılabiliyor)
 - [x] 7. E-posta hatırlatma (kabul kriteri: yeni ödevde ve son tarihe 24 saat kala e-posta oluşuyor)
-- [ ] 8. Testler, telefon uyumu, README (kabul kriteri: testler geçiyor, telefonda düzgün görünüyor, README'de çalıştırma adımları var)
+- [x] 8. Testler, telefon uyumu, README (kabul kriteri: testler geçiyor, telefonda düzgün görünüyor, README'de çalıştırma adımları var)

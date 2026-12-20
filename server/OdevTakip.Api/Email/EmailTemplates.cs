@@ -1,5 +1,6 @@
 using System.Globalization;
-using System.Net;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 
 namespace OdevTakip.Api.Email;
 
@@ -63,7 +64,10 @@ public class EmailTemplates(IConfiguration config)
         TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), TurkeyTime)
             .ToString("d MMMM yyyy dddd, HH:mm", Tr);
 
-    private static string E(string s) => WebUtility.HtmlEncode(s);
+    // < > & " ' kodlanır; Türkçe karakterler olduğu gibi kalır (WebUtility bunları &#252; gibi kodluyor).
+    private static readonly HtmlEncoder Html = HtmlEncoder.Create(UnicodeRanges.All);
+
+    private static string E(string s) => Html.Encode(s);
 
     private static string InfoBox(string title, string due) =>
         "<div style=\"border:1px solid #e3e6ee;border-radius:10px;padding:14px 16px;margin:16px 0;background:#f5f7fb\">" +

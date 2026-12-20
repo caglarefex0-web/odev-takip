@@ -2,4 +2,7 @@
   <Folder Name="/server/">
     <Project Path="server/OdevTakip.Api/OdevTakip.Api.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OdevTakip.Api.Tests/OdevTakip.Api.Tests.csproj" />
+  </Folder>
 </Solution>
