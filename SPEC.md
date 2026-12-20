@@ -14,7 +14,7 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 
 ## Kapsam
 **İlk sürüm (MVP):**
-- [ ] Kayıt / giriş (e-posta + şifre, Öğretmen/Öğrenci rolü)
+- [x] Kayıt / giriş (e-posta + şifre, Öğretmen/Öğrenci rolü)
 - [ ] Sınıf oluşturma + katılım koduyla sınıfa katılma
 - [ ] Ödev oluşturma (başlık, açıklama, son tarih, isteğe bağlı ek dosya)
 - [ ] Dosya yükleyerek teslim (geç teslim işaretlenir)
@@ -65,7 +65,7 @@ Kullanıcıların teknik düzeyi: temel. Arayüz sade ve az adımlı olmalı.
 
 ## Geliştirme planı
 - [x] 1. Proje iskeleti: API + React projeleri, SQLite bağlantısı, Git (kabul kriteri: iki proje çalışıyor, React API'ye ulaşıyor)
-- [ ] 2. Kayıt/giriş + rol seçimi (kabul kriteri: öğretmen ve öğrenci kayıt olup giriş yapabiliyor, rolüne göre panel görüyor)
+- [x] 2. Kayıt/giriş + rol seçimi (kabul kriteri: öğretmen ve öğrenci kayıt olup giriş yapabiliyor, rolüne göre panel görüyor)
 - [ ] 3. Sınıf açma + kodla katılma (kabul kriteri: öğrenci öğretmenin kodu ile sınıfa katılıyor)
 - [ ] 4. Ödev oluşturma ve listeleme, kalan süre / son tarih gösterimi (kabul kriteri: öğrenci kendi sınıfındaki ödevleri görüyor)
 - [ ] 5. Dosya yükleyerek teslim + öğretmen takip ekranı (kabul kriteri: öğretmen kimin teslim edip etmediğini görüyor)

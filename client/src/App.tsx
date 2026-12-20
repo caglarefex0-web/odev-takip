@@ -1,39 +1,56 @@
-import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
+import { useAuth } from './auth'
+import Layout from './components/Layout'
+import DashboardPage from './pages/DashboardPage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 
-type Health = { status: string; database: string; time: string }
-
-function App() {
-  const [health, setHealth] = useState<Health | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      })
-      .then(setHealth)
-      .catch((e) => setError(String(e)))
-  }, [])
-
-  return (
-    <main className="container">
-      <h1>Ödev Takip</h1>
-      <p>Ödevler tek yerde: herkes görsün, tarihler net olsun, teslim tek yerden yapılsın.</p>
-      <section className="card">
-        <h2>Sistem durumu</h2>
-        {error && <p className="error">API'ye ulaşılamadı: {error}</p>}
-        {!error && !health && <p>Kontrol ediliyor…</p>}
-        {health && (
-          <ul>
-            <li>API: {health.status}</li>
-            <li>Veritabanı: {health.database}</li>
-          </ul>
-        )}
-      </section>
-    </main>
-  )
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <p className="center muted">Yükleniyor…</p>
+  if (!user) return <Navigate to="/giris" replace state={{ from: location.pathname }} />
+  return <>{children}</>
 }
 
-export default App
+function GuestOnly({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading) return <p className="center muted">Yükleniyor…</p>
+  if (user) return <Navigate to="/" replace />
+  return <>{children}</>
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route
+        path="/giris"
+        element={
+          <GuestOnly>
+            <LoginPage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/kayit"
+        element={
+          <GuestOnly>
+            <RegisterPage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        element={
+          <RequireAuth>
+            <Layout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<DashboardPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
