@@ -2,17 +2,22 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError, jsonBody } from '../api'
 import { useAuth } from '../auth'
-import type { ClassSummary } from '../types'
+import AssignmentList from '../components/AssignmentList'
+import type { Assignment, ClassSummary } from '../types'
 
 export default function DashboardPage() {
   const { user } = useAuth()
   const [classes, setClasses] = useState<ClassSummary[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [upcoming, setUpcoming] = useState<Assignment[] | null>(null)
 
   useEffect(() => {
     api<ClassSummary[]>('/classes')
       .then(setClasses)
       .catch((e) => setLoadError(e instanceof ApiError ? e.message : 'Sınıflar yüklenemedi.'))
+    api<Assignment[]>('/assignments/upcoming')
+      .then(setUpcoming)
+      .catch(() => setUpcoming([]))
   }, [])
 
   if (!user) return null
@@ -25,6 +30,13 @@ export default function DashboardPage() {
         <h1>Merhaba {firstName} 👋</h1>
         <p className="muted">{isTeacher ? 'Sınıflarınız ve ödevleriniz burada.' : 'Katıldığınız sınıflar burada.'}</p>
       </div>
+
+      {upcoming && upcoming.length > 0 && (
+        <div>
+          <h2>Yaklaşan ödevler</h2>
+          <AssignmentList items={upcoming} showClass emptyText="" />
+        </div>
+      )}
 
       {isTeacher ? (
         <CreateClassForm onCreated={(c) => setClasses((prev) => [c, ...(prev ?? [])])} />

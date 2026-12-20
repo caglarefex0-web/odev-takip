@@ -48,6 +48,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<OdevTakip.Api.Infrastructure.FileStorage>();
 builder.Services.AddControllers();
 
 var app = builder.Build();
@@ -65,6 +66,18 @@ using (var scope = app.Services.CreateScope())
             await roleManager.CreateAsync(new IdentityRole(role));
     }
 }
+
+// API cevapları kullanıcıya özel; tarayıcı önbelleğinde tutulmasın.
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.OnStarting(() =>
+    {
+        if (!ctx.Response.Headers.ContainsKey("Cache-Control"))
+            ctx.Response.Headers.CacheControl = "no-store";
+        return Task.CompletedTask;
+    });
+    await next();
+});
 
 app.UseAuthentication();
 app.UseAuthorization();

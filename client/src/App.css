@@ -327,6 +327,101 @@
   border: 1px solid #abefc6;
 }
 
+/* ---------- Ödevler ---------- */
+.assignment-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.assignment-row:hover {
+  background: #fafbff;
+}
+
+.assignment-main {
+  min-width: 0;
+}
+
+.assignment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.assignment-header h1 {
+  margin: 0;
+}
+
+.due-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.due-normal {
+  background: #ecfdf3;
+  color: var(--success);
+}
+
+.due-soon {
+  background: #fffaeb;
+  color: var(--warning);
+}
+
+.due-urgent {
+  background: #fef3f2;
+  color: var(--danger);
+}
+
+.due-overdue {
+  background: #f2f4f7;
+  color: var(--muted);
+}
+
+.description {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.attachment {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.attachment:hover {
+  border-color: var(--primary);
+}
+
+.btn-danger {
+  background: #fff;
+  color: var(--danger);
+  border-color: #fecdca;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #fef3f2;
+}
+
+@media (max-width: 480px) {
+  .assignment-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 /* ---------- Diğer ---------- */
 .alert {
   padding: 10px 12px;

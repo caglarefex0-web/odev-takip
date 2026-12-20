@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220225739_Classrooms";
+    public override string LastMigrationId => "20261220230314_Assignments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -219,6 +219,45 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
+        modelBuilder.Entity("OdevTakip.Api.Data.Assignment", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("AttachmentFileName")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("AttachmentStoredName")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("ClassroomId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(5000)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("DueAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClassroomId", "DueAt");
+
+                b.ToTable("Assignments");
+            });
+
         modelBuilder.Entity("OdevTakip.Api.Data.ClassMembership", b =>
             {
                 b.Property<int>("ClassroomId")
@@ -325,6 +364,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("OdevTakip.Api.Data.Assignment", b =>
+            {
+                b.HasOne("OdevTakip.Api.Data.Classroom", "Classroom")
+                    .WithMany("Assignments")
+                    .HasForeignKey("ClassroomId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Classroom");
+            });
+
         modelBuilder.Entity("OdevTakip.Api.Data.ClassMembership", b =>
             {
                 b.HasOne("OdevTakip.Api.Data.Classroom", "Classroom")
@@ -357,6 +407,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("OdevTakip.Api.Data.Classroom", b =>
             {
+                b.Navigation("Assignments");
+
                 b.Navigation("Members");
             });
 #pragma warning restore 612, 618

@@ -15,6 +15,7 @@ public class Classroom
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<ClassMembership> Members { get; set; } = [];
+    public List<Assignment> Assignments { get; set; } = [];
 }
 
 public class ClassMembership

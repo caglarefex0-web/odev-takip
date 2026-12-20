@@ -14,6 +14,18 @@ export type StudentInfo = {
   joinedAt: string
 }
 
+export type Assignment = {
+  id: number
+  classroomId: number
+  className: string
+  title: string
+  description: string | null
+  dueAt: string
+  createdAt: string
+  attachmentFileName: string | null
+  isOwner: boolean
+}
+
 export type ClassDetail = {
   id: number
   name: string

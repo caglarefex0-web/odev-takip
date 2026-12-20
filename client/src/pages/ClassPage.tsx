@@ -1,20 +1,27 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
-import type { ClassDetail } from '../types'
+import AssignmentList from '../components/AssignmentList'
+import CreateAssignmentForm from '../components/CreateAssignmentForm'
+import type { Assignment, ClassDetail } from '../types'
 
 export default function ClassPage() {
   const { id } = useParams()
   const [data, setData] = useState<ClassDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [assignments, setAssignments] = useState<Assignment[] | null>(null)
 
   useEffect(() => {
     setData(null)
     setError(null)
+    setAssignments(null)
     api<ClassDetail>(`/classes/${id}`)
       .then(setData)
       .catch((e) => setError(e instanceof ApiError && e.status === 404 ? 'Sınıf bulunamadı.' : 'Sınıf yüklenemedi.'))
+    api<Assignment[]>(`/classes/${id}/assignments`)
+      .then(setAssignments)
+      .catch(() => setAssignments([]))
   }, [id])
 
   async function copyCode() {
@@ -76,11 +83,26 @@ export default function ClassPage() {
         </div>
       )}
 
-      <div>
+      <div className="stack-sm">
         <h2>Ödevler</h2>
-        <div className="card empty">
-          <p className="muted">Ödevler bir sonraki adımda eklenecek.</p>
-        </div>
+        {data.isOwner && (
+          <CreateAssignmentForm
+            classId={data.id}
+            onCreated={(a) =>
+              setAssignments((prev) =>
+                [...(prev ?? []), a].sort((x, y) => x.dueAt.localeCompare(y.dueAt)),
+              )
+            }
+          />
+        )}
+        {assignments === null ? (
+          <p className="muted">Yükleniyor…</p>
+        ) : (
+          <AssignmentList
+            items={assignments}
+            emptyText={data.isOwner ? 'Henüz ödev vermediniz.' : 'Bu sınıfta henüz ödev yok.'}
+          />
+        )}
       </div>
 
       {data.isOwner && (
