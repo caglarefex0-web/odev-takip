@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220225228_Initial";
+    public override string LastMigrationId => "20261220225739_Classrooms";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -171,6 +171,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("FullName")
                     .IsRequired()
+                    .HasMaxLength(100)
                     .HasColumnType("TEXT");
 
                 b.Property<bool>("LockoutEnabled")
@@ -216,6 +217,61 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("OdevTakip.Api.Data.ClassMembership", b =>
+            {
+                b.Property<int>("ClassroomId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("StudentId")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("JoinedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("ClassroomId", "StudentId");
+
+                b.HasIndex("StudentId");
+
+                b.ToTable("ClassMemberships");
+            });
+
+        modelBuilder.Entity("OdevTakip.Api.Data.Classroom", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("JoinCode")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TeacherId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("JoinCode")
+                    .IsUnique();
+
+                b.HasIndex("TeacherId");
+
+                b.ToTable("Classrooms");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -267,6 +323,41 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("OdevTakip.Api.Data.ClassMembership", b =>
+            {
+                b.HasOne("OdevTakip.Api.Data.Classroom", "Classroom")
+                    .WithMany("Members")
+                    .HasForeignKey("ClassroomId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("OdevTakip.Api.Data.AppUser", "Student")
+                    .WithMany()
+                    .HasForeignKey("StudentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Classroom");
+
+                b.Navigation("Student");
+            });
+
+        modelBuilder.Entity("OdevTakip.Api.Data.Classroom", b =>
+            {
+                b.HasOne("OdevTakip.Api.Data.AppUser", "Teacher")
+                    .WithMany()
+                    .HasForeignKey("TeacherId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Teacher");
+            });
+
+        modelBuilder.Entity("OdevTakip.Api.Data.Classroom", b =>
+            {
+                b.Navigation("Members");
             });
 #pragma warning restore 612, 618
     }

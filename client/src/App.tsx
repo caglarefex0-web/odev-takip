@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import { useAuth } from './auth'
 import Layout from './components/Layout'
+import ClassPage from './pages/ClassPage'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -49,6 +50,7 @@ export default function App() {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route path="siniflar/:id" element={<ClassPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

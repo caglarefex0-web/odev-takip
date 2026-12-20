@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    // Proje OneDrive klasöründe; dosya değişiklikleri bazen kaçırılıyor, bu yüzden düzenli kontrol et.
+    watch: { usePolling: true, interval: 300 },
     proxy: {
       '/api': 'http://localhost:5085',
     },
